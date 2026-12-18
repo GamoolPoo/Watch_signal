@@ -334,6 +334,13 @@ details.sec[data-k="groups"] > summary, details.sec[data-k="perf"] > summary, de
     <button class="main" onclick="addItem()">추가</button>
   </div></details>
 
+<details class="sec" data-k="sync" ontoggle="setUi(this)"><summary><span>☁ 기기 간 동기화 (GitHub)</span></summary><div class="sb">
+<div class="hint" style="margin:0 0 8px">토큰을 한 번 입력하면 수정 내용이 GitHub(data.json)에 자동 저장되고, 다른 기기에서 열 때 자동으로 불러와요. 토큰은 이 기기 브라우저에만 저장됩니다.</div>
+<div class="row"><div><label>GitHub 토큰</label><input id="ghToken" type="password" placeholder="github_pat_..."></div></div>
+<div class="tools" style="margin-top:8px"><button onclick="ghSaveToken()">토큰 저장</button><button onclick="ghSyncNow(true)">지금 동기화</button></div>
+<div id="ghSt" class="hint" style="margin-top:6px"></div>
+</div></details>
+
 <details class="sec" data-k="data" ontoggle="setUi(this)"><summary><span>데이터 관리</span></summary><div class="sb">
 <div class="tools g2" style="margin:0">
     <button onclick="showPriceBulk()" style="background:var(--accent);color:#000;border:none;font-weight:700">📷 사진·텍스트로 당일 종가·거래량 입력</button>
@@ -2857,6 +2864,46 @@ document.addEventListener('visibilitychange', function() { if (!document.hidden)
 var _render0 = render;
 render = function() { _vef = null; _render0(); btAll(); ggBtn(); setTabH(); renderStarList(); try { renderSupBar(); } catch (e) {} };
 render();
+</script>
+
+<script>
+// ── 기기 간 동기화: GitHub Watch_signal/data.json ──
+var GH_REPO='GamoolPoo/Watch_signal', GH_KEYS=['watch_signal_v1','watch_held_cfg_v1','watch_vt_log_v1'];
+function ghTok(){try{return localStorage.getItem('gh_sync_token')||''}catch(e){return ''}}
+function ghSt(m){var el=document.getElementById('ghSt');if(el)el.textContent=m;}
+function ghSnapshot(){var d={};GH_KEYS.forEach(function(k){try{d[k]=localStorage.getItem(k)||''}catch(e){d[k]=''}});return d;}
+function ghHash(d){return GH_KEYS.map(function(k){return d[k]}).join('|').length+':'+GH_KEYS.map(function(k){var h=0,v=d[k];for(var i=0;i<v.length;i++)h=(h*31+v.charCodeAt(i))|0;return h}).join(',');}
+var ghLastHash=ghHash(ghSnapshot()), ghBusy=false;
+function ghB64(str){return btoa(unescape(encodeURIComponent(str)));}
+function ghSaveToken(){var v=document.getElementById('ghToken').value.trim();try{localStorage.setItem('gh_sync_token',v)}catch(e){}ghSt(v?'토큰 저장됨 · 동기화 중…':'토큰 삭제됨');if(v)ghPush(true);}
+function ghPush(force){
+  var t=ghTok();if(!t||ghBusy)return;
+  var d=ghSnapshot(),h=ghHash(d);if(!force&&h===ghLastHash)return;
+  ghBusy=true;
+  fetch('https://api.github.com/repos/'+GH_REPO+'/contents/data.json',{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}})
+  .then(function(r){return r.ok?r.json():null})
+  .then(function(cur){
+    var body={message:'데이터 동기화 '+new Date().toISOString(),content:ghB64(JSON.stringify({updatedAt:new Date().toISOString(),data:d}))};
+    if(cur&&cur.sha)body.sha=cur.sha;
+    return fetch('https://api.github.com/repos/'+GH_REPO+'/contents/data.json',{method:'PUT',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},body:JSON.stringify(body)});
+  })
+  .then(function(r){ghBusy=false;if(r&&r.ok){ghLastHash=h;try{localStorage.setItem('gh_sync_at',new Date().toISOString())}catch(e){}ghSt('동기화 완료 · '+new Date().toLocaleTimeString('ko-KR'));}else ghSt('동기화 실패 · 토큰 권한을 확인해 주세요');})
+  .catch(function(){ghBusy=false;ghSt('동기화 실패 · 네트워크 확인');});
+}
+function ghPull(manual){
+  fetch('data.json?t='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j||!j.data){if(manual)ghSt('원격 데이터가 없어요');return;}
+    var localAt='';try{localAt=localStorage.getItem('gh_sync_at')||''}catch(e){}
+    var remoteHash=ghHash(j.data);
+    if(remoteHash!==ghLastHash&&(!localAt||j.updatedAt>localAt)){
+      GH_KEYS.forEach(function(k){try{if(j.data[k])localStorage.setItem(k,j.data[k])}catch(e){}});
+      try{localStorage.setItem('gh_sync_at',j.updatedAt)}catch(e){}
+      location.reload();
+    }else if(manual){ghPush(true);}
+  }).catch(function(){if(manual)ghSt('불러오기 실패');});
+}
+function ghSyncNow(m){ghPull(m);}
+(function(){var el=document.getElementById('ghToken');if(el&&ghTok())el.value=ghTok();ghPull(false);setInterval(function(){ghPush(false)},5000);})();
 </script>
 </body>
 </html>
