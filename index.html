@@ -2709,7 +2709,7 @@ function renderVt(ranked) {
   renderVtLog();
   if (!vs.length) { el.innerHTML = '<div class="empty">관심종목 카드의 「🧪 가상매수」를 눌러 추가해 주세요.</div>'; return; }
   window._rh = true;
-  try { var grp = function(ow, label) { var g = vs.filter(function(o) { return o.ow === ow; }); if (!g.length) return ''; var gr = g.filter(function(o) { return o.ret > -Infinity; }); var ga = gr.length ? gr.reduce(function(s2, o) { return s2 + o.ret; }, 0) / gr.length * 100 : null; return '<div class="stat" style="margin:10px 0 6px;font-weight:700">' + label + ' · ' + g.length + '종목' + (ga === null ? '' : ' · 평균 ' + (ga >= 0 ? '+' : '') + ga.toFixed(1) + '%') + '</div>' + g.map(function(o) { return vtCardHtml(o, cfg); }).join(''); }; el.innerHTML = grp('me', '👤 내 가상매매') + grp('muse', '🤖 Muse 가상매매'); } finally { window._rh = false; }
+  try { var grp = function(ow, label) { var g = vs.filter(function(o) { return o.ow === ow; }); if (!g.length) return ''; var gr = g.filter(function(o) { return o.ret > -Infinity; }); var ga = gr.length ? gr.reduce(function(s2, o) { return s2 + o.ret; }, 0) / gr.length * 100 : null; return '<details class="sec" open data-k="vtg-' + ow + '" ontoggle="setUi(this)"><summary><span>' + label + '</span><span class="sc">' + g.length + '종목' + (ga === null ? '' : ' · 평균 ' + (ga >= 0 ? '+' : '') + ga.toFixed(1) + '%') + '</span></summary><div class="sb">' + g.map(function(o) { return vtCardHtml(o, cfg); }).join('') + '</div></details>'; }; el.innerHTML = grp('me', '👤 내 가상매매') + grp('muse', '🤖 Muse 가상매매'); } finally { window._rh = false; }
   if (vtFocus) { var f = document.getElementById(vtFocus); if (f) { f.focus(); if (f.select) f.select(); } vtFocus = null; }
 }
 function renderHeld(ranked) {
