@@ -2555,7 +2555,7 @@ function vtCardHtml(o, cfg) {
   // 1줄: 종목명 · 별 · 가상 표시 / 수익률 % (수량·금액 없음)
   var top = '<div class="hc-top"><span class="hc-dot" style="background:' + dotC + '"></span>'
     + '<span class="hc-name' + chkCls(it) + '" title="관심종목 카드로 이동" onclick="goCard(' + id + ')">' + esc(it.name || '(이름 없음)') + '</span>' + starsHtml(it)
-    + '<span class="hc-qty">🧪 가상</span>'
+    + '<span class="hc-qty">' + (h.ow === 'muse' ? '🤖 Muse' : '👤 내 가상') + '</span>'
     + '<span class="hc-pnl"><b style="color:' + pC + '">' + (entryPct === null ? '−' : (entryPct >= 0 ? '+' : '') + entryPct.toFixed(1) + '%') + '</b></span></div>';
   top += tagLine(it);
   var sig = r.ok ? r.badges.map(function(b) { var c = b.k === 'sell' ? 'rgba(255,82,82,.6)' : b.k === 'wait' ? 'rgba(255,183,77,.6)' : 'rgba(0,229,160,.6)'; return '<div><span class="hc-sig" style="border-color:' + c + '"><b style="color:' + (b.k === 'sell' ? 'var(--danger)' : b.k === 'wait' ? 'var(--warn)' : 'var(--accent)') + '">' + esc(b.t) + '</b> <span style="color:var(--text2)">' + esc(b.d) + '</span></span></div>'; }).join('') : '';
@@ -2610,7 +2610,7 @@ function vtSaveLog() { try { localStorage.setItem(VLKEY, JSON.stringify(vtLog));
 var VW = { stop: ['손절', 'var(--danger)'], trail: ['트레일링', 'var(--warn)'], tgt: ['1차 목표', 'var(--accent)'], man: ['수동 매도', 'var(--text2)'] };
 function vtAddLog(it, h, sp, sd, why, cfg, hi) {
   var pc = (sp - h.p) / h.p * 100;
-  vtLog.unshift({ id: Date.now() * 1000 + Math.floor(Math.random() * 1000), nm: it.name || '(이름 없음)', tg: (it.tag || '').trim(), p: h.p, d: h.d, sp: sp, sd: sd, n: bdays(h.d, sd), pc: Math.round(pc * 100) / 100, w: why, hi: hi > 0 ? hi : 0, dec: hasDec(it) ? 1 : 0, a: parseFloat(it.atr) || 0, sm: cfg.atrM, tm: cfg.tgtM });
+  vtLog.unshift({ id: Date.now() * 1000 + Math.floor(Math.random() * 1000), nm: it.name || '(이름 없음)', tg: (it.tag || '').trim(), p: h.p, d: h.d, sp: sp, sd: sd, n: bdays(h.d, sd), pc: Math.round(pc * 100) / 100, w: why, hi: hi > 0 ? hi : 0, dec: hasDec(it) ? 1 : 0, a: parseFloat(it.atr) || 0, sm: cfg.atrM, tm: cfg.tgtM, ow: h.ow || 'me' });
   if (vtLog.length > 500) vtLog.length = 500;
   vtSaveLog();
 }
@@ -2706,7 +2706,7 @@ function renderVt(ranked) {
   renderVtLog();
   if (!vs.length) { el.innerHTML = '<div class="empty">관심종목 카드의 「🧪 가상매수」를 눌러 추가해 주세요.</div>'; return; }
   window._rh = true;
-  try { el.innerHTML = vs.map(function(o) { return vtCardHtml(o, cfg); }).join(''); } finally { window._rh = false; }
+  try { var grp = function(ow, label) { var g = vs.filter(function(o) { return (o.it.vt.ow || 'me') === ow; }); if (!g.length) return ''; var gr = g.filter(function(o) { return o.ret > -Infinity; }); var ga = gr.length ? gr.reduce(function(s2, o) { return s2 + o.ret; }, 0) / gr.length * 100 : null; return '<div class="stat" style="margin:10px 0 6px;font-weight:700">' + label + ' · ' + g.length + '종목' + (ga === null ? '' : ' · 평균 ' + (ga >= 0 ? '+' : '') + ga.toFixed(1) + '%') + '</div>' + g.map(function(o) { return vtCardHtml(o, cfg); }).join(''); }; el.innerHTML = grp('me', '👤 내 가상매매') + grp('muse', '🤖 Muse 가상매매'); } finally { window._rh = false; }
   if (vtFocus) { var f = document.getElementById(vtFocus); if (f) { f.focus(); if (f.select) f.select(); } vtFocus = null; }
 }
 function renderHeld(ranked) {
