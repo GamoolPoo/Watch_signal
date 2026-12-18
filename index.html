@@ -2634,6 +2634,7 @@ function vtScan(it, cfg, hh) {
   return { hi: hi, hit: hit, stop: stop };
 }
 function vtAutoClose() {
+  items.forEach(function(it) { if (it.vt && it.vt.ow === 'muse' && !it.vtm) { it.vtm = it.vt; delete it.vt; } });
   var cfg = hcfg(), any = false;
   items.forEach(function(it) {
     ['vt', 'vtm'].forEach(function(k) {
