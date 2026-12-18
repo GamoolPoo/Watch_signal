@@ -2868,11 +2868,11 @@ render();
 
 <script>
 // ── 기기 간 동기화: GitHub Watch_signal/data.json ──
-var GH_REPO='GamoolPoo/Watch_signal', GH_KEYS=['watch_signal_v1','watch_held_cfg_v1','watch_vt_log_v1'];
+var GH_REPO='GamoolPoo/Watch_signal', GH_KEYS=['watch_signal_v1','watch_held_cfg_v1','watch_vt_log_v1','watch_basedate_v1','watch_flt_v1'];
 function ghTok(){try{return localStorage.getItem('gh_sync_token')||''}catch(e){return ''}}
 function ghSt(m){var el=document.getElementById('ghSt');if(el)el.textContent=m;}
 function ghSnapshot(){var d={};GH_KEYS.forEach(function(k){try{d[k]=localStorage.getItem(k)||''}catch(e){d[k]=''}});return d;}
-function ghHash(d){return GH_KEYS.map(function(k){return d[k]}).join('|').length+':'+GH_KEYS.map(function(k){var h=0,v=d[k];for(var i=0;i<v.length;i++)h=(h*31+v.charCodeAt(i))|0;return h}).join(',');}
+function ghHash(d){return GH_KEYS.map(function(k){return d[k]||''}).join('|').length+':'+GH_KEYS.map(function(k){var h=0,v=d[k]||'';for(var i=0;i<v.length;i++)h=(h*31+v.charCodeAt(i))|0;return h}).join(',');}
 var ghLastHash=ghHash(ghSnapshot()), ghBusy=false;
 function ghB64(str){return btoa(unescape(encodeURIComponent(str)));}
 function ghSaveToken(){var v=document.getElementById('ghToken').value.trim();try{localStorage.setItem('gh_sync_token',v)}catch(e){}if(!v){ghSt('토큰 삭제됨');return;}var synced='';try{synced=localStorage.getItem('gh_sync_at')||''}catch(e){}if(!synced&&!confirm('이 기기의 데이터를 기준으로 GitHub에 저장할까요?\n최신 데이터가 있는 기기에서만 확인을 누르세요. 다른 기기라면 취소를 누르고, 최신 기기에서 먼저 동기화한 뒤 이 기기에서 "지금 동기화"를 누르세요.')){ghSt('토큰 저장됨 · 이 기기 데이터는 아직 업로드하지 않았어요');return;}ghSt('토큰 저장됨 · 동기화 중…');ghPush(true);}
@@ -2901,7 +2901,7 @@ function ghPull(manual){
         if(!manual){ghSt('이 기기 데이터 보호 중 · 최신 기기에서 먼저 동기화한 뒤 "지금 동기화"를 눌러 주세요');return;}
         if(!confirm('GitHub 데이터로 이 기기 데이터를 덮어쓸까요?\n이 기기가 최신이면 취소를 누르세요.')){ghSt('덮어쓰기를 취소했어요');return;}
       }
-      GH_KEYS.forEach(function(k){try{if(j.data[k])localStorage.setItem(k,j.data[k])}catch(e){}});
+      GH_KEYS.forEach(function(k){try{if(Object.prototype.hasOwnProperty.call(j.data,k)&&(j.data[k]||k==='watch_basedate_v1'||k==='watch_flt_v1'))localStorage.setItem(k,j.data[k]||'')}catch(e){}});
       try{localStorage.setItem('gh_sync_at',j.updatedAt)}catch(e){}
       location.reload();
     }else if(manual){ghPush(true);}
