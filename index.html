@@ -1233,10 +1233,10 @@ function chartW() {   // 성과추적 그래프 가로 폭: 목록 영역 너비
 }
 function rowChart(sg, lp, dec, d0, wide, vm) {
   var e = sg.e, a = sg.a, p = sg.path, HN = HOLD;
-  var stops = [[STOP1, '1차'], [STOP2, '2차']];
+  var _hc = hcfg(); var stops = [[_hc.atrM, '손절']];
   var vals = [e].concat(p);
   stops.forEach(function(s) { vals.push(e - s[0] * a); });
-  vals.push(e + TGT * a);
+  vals.push(e + _hc.tgtM * a);
   var open = sg.st === 'open', useLp = open && lp > 0;
   if (useLp) vals.push(lp);
   HN = Math.max(HOLD, p.length + (useLp ? 1 : 0));   // 연장 추적이면 가로축을 늘림
@@ -1264,7 +1264,7 @@ function rowChart(sg, lp, dec, d0, wide, vm) {
   var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;max-width:' + (wide ? W : 440) + 'px;height:auto;display:block;margin:6px 0 2px" onclick="chartTipHide(this)">';
   svg += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(e) + '" y2="' + Y(e) + '" style="stroke:var(--text3);stroke-width:1;stroke-dasharray:3 3"/>';
   svg += '<text x="' + (pl + 2) + '" y="' + (Y(e) + 11) + '" style="fill:var(--text3);font-size:9px">진입 ' + P(e) + '</text>';
-  var tv = e + TGT * a;   // 익절선 (+2.5ATR)
+  var tv = e + _hc.tgtM * a;
   svg += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(tv) + '" y2="' + Y(tv) + '" style="stroke:var(--accent);stroke-width:1;stroke-dasharray:4 3;opacity:.7"/>';
   svg += '<text x="' + (pl + 2) + '" y="' + (Y(tv) - 3) + '" style="fill:var(--accent);font-size:9px">익절 +' + TGT + 'ATR ' + P(tv) + '</text>';
   stops.forEach(function(s) {
