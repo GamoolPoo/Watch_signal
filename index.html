@@ -2843,7 +2843,8 @@ function renderSupBar() {
     return '<div class="stat" style="margin:8px 0 4px"><b>' + stars(t.n) + ' ' + t.label + '</b> · 관심종목 ' + hit.length + '/' + items.length + '개</div>'
       + (hit.length ? hit.map(function(h) { return '<span class="supchip' + t.cls(h) + '" onclick="goCard(' + h.it.id + ')">' + supName(h.it) + (h.it.tag ? '<span class="chiptag" title="업종 · 테마">' + esc(h.it.tag) + '</span>' : '') + buyTag(h.it) + tierStars(h.it, t.n) + ' ' + t.txt(h) + '</span>'; }).join('') : '<div class="hint">해당 종목이 없어요.</div>');
   }
-  el.innerHTML = '<div class="sb" style="padding-bottom:0"><div class="stat" style="margin:0">' + dt + ' 기준' + (sup.at ? ' · 갱신 ' + String(sup.at).slice(5).replace('-', '/') : '') + ' · 대시보드 상위 ' + (sup.top || '') + '위 안</div>'
+  var _col = supSecCol(), _legend = Object.keys(_col).map(function(k) { return '<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + _col[k] + '"></span>' + esc(k) + '</span>'; }).join('');
+  el.innerHTML = '<div class="sb" style="padding-bottom:0">' + (_legend ? '<div class="stat" style="margin:0 0 4px">' + _legend + '</div>' : '') + '<div class="stat" style="margin:0">' + dt + ' 기준' + (sup.at ? ' · 갱신 ' + String(sup.at).slice(5).replace('-', '/') : '') + ' · 대시보드 상위 ' + (sup.top || '') + '위 안</div>'
     + tiers.map(tierRow).join('')
     + (supStat.err ? '<div class="hint" style="color:var(--warn)">⚠ 최신 데이터를 못 가져와 저장된 ' + dt + ' 데이터를 보여줘요 (' + supStat.err + ') <button onclick="supFetch(true)" style="margin-left:4px;padding:1px 6px;font-size:10px">다시 불러오기</button></div>' : '')
     + '<div class="hint" style="margin-top:2px">별 개수는 수급 등급이고 별을 누르면 체크 종목에 추가돼요. 배지를 누르면 주체별 순위, 종목 이름으로 대조해요 (대시보드와 이름이 같아야 매칭돼요).</div></div>';
