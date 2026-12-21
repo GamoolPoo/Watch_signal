@@ -2789,7 +2789,8 @@ function supBuild() {
 }
 function supOf(it) { if (!sup) return null; if (!supMap) supBuild(); return supMap[supNorm(it && it.name)] || null; }
 function buyTag(it) { return (it && it.held && it.held.p > 0) ? '<span class="heldtag" style="margin:0 4px 0 2px">보유</span>' : ''; }   // 매수후(보유) 종목에 붙는 '보유' 표시
-function supName(it) { var c = gnCls(grpOfId[it.id]).trim(); return '<span' + (c ? ' class="' + c + '"' : '') + '>' + esc(it.name || '(이름 없음)') + '</span>'; }   // 종목분류 색: 눌림=초록 · 10일 고점 돌파=주황
+function supSecCol() { var PAL = ['#d9534f', '#3f6fd8', '#3f9b6e', '#e0922f', '#8e5bd0'], sc = {}, col = {}; ((sup && sup.p1) || []).forEach(function(r) { if (r.sec) { sc[r.sec] = sc[r.sec] || { n: 0, sum: 0 }; sc[r.sec].n++; sc[r.sec].sum += (r.sum || 0); } }); Object.keys(sc).filter(function(k) { return sc[k].n >= 2; }).sort(function(a, b) { return (sc[b].n - sc[a].n) || (sc[b].sum - sc[a].sum); }).slice(0, PAL.length).forEach(function(k, i) { col[k] = PAL[i]; }); return col; }
+function supName(it) { var c = gnCls(grpOfId[it.id]).trim(); var m = supOf(it), r = m && (m.p1 || m.p5), sec = r && r.sec, col = sec ? supSecCol()[sec] : null; var dot = sec ? '<span title="업종: ' + esc(sec) + '" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + (col || '#d6d9e0') + ';margin-right:5px;vertical-align:middle"></span>' : ''; return dot + '<span' + (c ? ' class="' + c + '"' : '') + '>' + esc(it.name || '(이름 없음)') + '</span>'; }   // 종목분류 색: 눌림=초록 · 10일 고점 돌파=주황
 function supTag(it) {
   var m = supOf(it); if (!m) return '';
   return [['p5', '5일'], ['p1', '당일']].map(function(pk) {
