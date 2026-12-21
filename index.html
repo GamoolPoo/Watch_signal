@@ -2785,6 +2785,10 @@ window.addEventListener('focus', checkDay);
 })();
 // ── 수급 겹침: KRX 수급강도 대시보드(4주체 매수강도 상위 종목)와 관심종목을 이름으로 대조
 var SUP_URL = 'https://gamoolpoo.github.io/KRX-Dashboard/multi.json', SUP_KEY = 'watch_supply_v1', sup = null, supMap = null, supLast = 0, supStat = {};
+var THEME_URL = 'https://raw.githubusercontent.com/GamoolPoo/KRX-Dashboard/main/themes.json', THEME_KEY = 'watch_themes_v1', supThemes = null;
+try { supThemes = JSON.parse(localStorage.getItem(THEME_KEY) || 'null'); } catch (e) { supThemes = null; }
+function thOf(r) { var t = r && supThemes && supThemes[r.n]; return (t && t.length) ? t : ((r && r.th) || []); }   // themes.json 최신본 우선: 밤 8시35분 테마 추가가 다음 수급 갱신 전에도 바로 보이게
+function themeFetch() { fetch(THEME_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(j) { if (j && typeof j === 'object') { supThemes = j; try { localStorage.setItem(THEME_KEY, JSON.stringify(j)); } catch (e) {} try { renderSupBar(); } catch (e) {} } }).catch(function() {}); }
 try { sup = JSON.parse(localStorage.getItem(SUP_KEY) || 'null'); } catch (e) { sup = null; }
 function supNorm(s) { return String(s || '').replace(/\(주\)|㈜|\s+/g, '').toUpperCase(); }
 function supBuild() {
@@ -2794,8 +2798,8 @@ function supBuild() {
 }
 function supOf(it) { if (!sup) return null; if (!supMap) supBuild(); return supMap[supNorm(it && it.name)] || null; }
 function buyTag(it) { return (it && it.held && it.held.p > 0) ? '<span class="heldtag" style="margin:0 4px 0 2px">보유</span>' : ''; }   // 매수후(보유) 종목에 붙는 '보유' 표시
-function supSecCol() { var PAL = ['#d9534f', '#3f6fd8', '#3f9b6e', '#e0922f', '#8e5bd0'], sc = {}, col = {}; ((sup && sup.p1) || []).forEach(function(r) { (r.th || []).forEach(function(t) { sc[t] = sc[t] || { n: 0, sum: 0 }; sc[t].n++; sc[t].sum += (r.sum || 0); }); }); Object.keys(sc).filter(function(k) { return sc[k].n >= 2; }).sort(function(a, b) { return (sc[b].n - sc[a].n) || (sc[b].sum - sc[a].sum); }).slice(0, PAL.length).forEach(function(k, i) { col[k] = PAL[i]; }); return col; }
-function supName(it) { var c = gnCls(grpOfId[it.id]).trim(); var m = supOf(it), r = m && (m.p1 || m.p5), sec = r && r.th && r.th[0], col = sec ? supSecCol()[sec] : null; var dot = sec ? '<span title="테마: ' + esc(sec) + '" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + (col || '#d6d9e0') + ';margin-right:5px;vertical-align:middle"></span>' : ''; return dot + '<span' + (c ? ' class="' + c + '"' : '') + '>' + esc(it.name || '(이름 없음)') + '</span>'; }   // 종목분류 색: 눌림=초록 · 10일 고점 돌파=주황
+function supSecCol() { var PAL = ['#d9534f', '#3f6fd8', '#3f9b6e', '#e0922f', '#8e5bd0'], sc = {}, col = {}; ((sup && sup.p1) || []).forEach(function(r) { thOf(r).forEach(function(t) { sc[t] = sc[t] || { n: 0, sum: 0 }; sc[t].n++; sc[t].sum += (r.sum || 0); }); }); Object.keys(sc).filter(function(k) { return sc[k].n >= 2; }).sort(function(a, b) { return (sc[b].n - sc[a].n) || (sc[b].sum - sc[a].sum); }).slice(0, PAL.length).forEach(function(k, i) { col[k] = PAL[i]; }); return col; }
+function supName(it) { var c = gnCls(grpOfId[it.id]).trim(); var m = supOf(it), r = m && (m.p1 || m.p5), sec = r && thOf(r)[0], col = sec ? supSecCol()[sec] : null; var dot = sec ? '<span title="테마: ' + esc(sec) + '" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + (col || '#d6d9e0') + ';margin-right:5px;vertical-align:middle"></span>' : ''; return dot + '<span' + (c ? ' class="' + c + '"' : '') + '>' + esc(it.name || '(이름 없음)') + '</span>'; }   // 종목분류 색: 눌림=초록 · 10일 고점 돌파=주황
 function supTag(it) {
   var m = supOf(it); if (!m) return '';
   return [['p5', '5일'], ['p1', '당일']].map(function(pk) {
@@ -2871,7 +2875,8 @@ function supFetch(force) {
   } catch (e) { fin('연결 실패'); }
 }
 supFetch(true);
-document.addEventListener('visibilitychange', function() { if (!document.hidden) supFetch(false); });
+document.addEventListener('visibilitychange', function() { if (!document.hidden) { supFetch(false); themeFetch(); } });
+themeFetch();
 var _render0 = render;
 render = function() { _vef = null; _render0(); btAll(); ggBtn(); setTabH(); renderStarList(); try { renderSupBar(); } catch (e) {} };
 render();
