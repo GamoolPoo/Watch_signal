@@ -1780,7 +1780,12 @@ function setToday(id) {
   save(); render();
 }
 function delItem(id) {
-  if (!confirm('삭제할까요? 신호 기록도 함께 삭제돼요.')) return;
+  var it = null; items.forEach(function(x) { if (x.id === id) it = x; });
+  var extra = [];
+  if (it) { if (it.vt) extra.push('내 가상매매'); if (it.vtm) extra.push('Muse 가상매매'); if (it.held) extra.push('매수후 기록'); }
+  var msg = '삭제할까요? 신호 기록도 함께 삭제돼요.';
+  if (extra.length) msg = (it.name || '이 종목') + ' 삭제할까요?\n' + extra.join(' · ') + '도 함께 삭제돼요.\n청산된 가상매매 기록은 남아요.';
+  if (!confirm(msg)) return;
   items = items.filter(function(x) { return x.id !== id; });
   save(); render();
 }
