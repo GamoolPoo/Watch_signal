@@ -2429,7 +2429,7 @@ function heldCardHtml(o, cfg, scale) {
   var maTag = '';
   if (r.ok && r.ma > 0) { var up = r.cur >= r.ma, gap = (r.cur - r.ma) / r.ma * 100; maTag = ' <b style="font-size:11px;color:' + (up ? 'var(--accent)' : 'var(--danger)') + '">평균 ' + (up ? '▲' : '▼') + Math.abs(gap).toFixed(1) + '%</b>'; }
   var hiOn = profit && h.hi > 0;
-  var mid = '<div class="hc-row">' + n0(entry) + (stop != null ? ' <span style="font-size:10px">(' + ((stop - entry) / entry * 100).toFixed(1) + '%)</span>' : '')
+  var mid = '<div class="hc-row">' + n0(entry) + (stop != null ? ' <span style="font-size:10px">(' + ((stop - entry) / entry * 100).toFixed(1) + '% · ' + n0(stop) + '원)</span>' : '')
     + (hasCur ? ' → ' + n0(cur) + (hiOn ? '' : '원') + maTag + (hiOn ? ' <span style="white-space:nowrap">→ ' + n0(Math.max(h.hi, cur)) + '원</span>' : '') : '') + '</div>';
   // 손절 줄: 수익 중이면 고가 기준 트레일링, 아니면 매수가 기준 ATR 손절
   var stopRow = '', atrRow = '', sellPx = null, trailPct = null;
@@ -2569,7 +2569,7 @@ function vtCardHtml(o, cfg) {
   var maTag = '';
   if (r.ok && r.ma > 0) { var up = r.cur >= r.ma, gap = (r.cur - r.ma) / r.ma * 100; maTag = ' <b style="font-size:11px;color:' + (up ? 'var(--accent)' : 'var(--danger)') + '">평균 ' + (up ? '▲' : '▼') + Math.abs(gap).toFixed(1) + '%</b>'; }
   var hiOn = hasCur && hiv > entry;
-  var mid = '<div class="hc-row">' + n0(entry) + (stop != null ? ' <span style="font-size:10px">(' + ((stop - entry) / entry * 100).toFixed(1) + '%)</span>' : '')
+  var mid = '<div class="hc-row">' + n0(entry) + (stop != null ? ' <span style="font-size:10px">(' + ((stop - entry) / entry * 100).toFixed(1) + '% · ' + n0(stop) + '원)</span>' : '')
     + (hasCur ? ' → ' + n0(cur) + (hiOn ? '' : '원') + maTag + (hiOn ? ' <span style="white-space:nowrap">→ ' + n0(Math.max(hiv, cur)) + '원</span>' : '') : '') + '</div>';
   // 손절(매수가 기준) 줄 + 트레일링(고가 기준) 줄 — 둘 중 먼저 닿는 쪽에서 100% 매도
   var sB = hasCur && stop != null && cur <= stop, sN = hasCur && stop != null && !sB && cur <= stop * 1.03;
