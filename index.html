@@ -273,7 +273,7 @@ details.sec[data-k="groups"] > summary, details.sec[data-k="perf"] > summary, de
   </div></details>
 </div>
 <div class="pane" data-pane="post" style="display:none">
-<details class="sec" open data-k="held" ontoggle="setUi(this)"><summary><span>보유종목 (매수 완료)</span><span class="sc" id="sc-held"></span></summary><div class="sb">
+<details class="sec" open data-k="held" ontoggle="setUi(this)"><summary><span>보유종목 (매수 완료) <span id="heldThemes" style="font-size:12px;color:var(--text2)"></span></span><span class="sc" id="sc-held"></span></summary><div class="sb">
     <div class="hsum">
       <div class="hcard"><div class="hl">등록 종목</div><div class="hv" id="hs_count">0개</div><div class="hsub" id="hs_badges"></div></div>
       <div class="hcard"><div class="hl">현재 수익</div><div class="hv" id="hs_pnl" style="color:var(--text3)">−</div><div class="hsub" id="hs_pnl_sub">수량 입력 시</div></div>
@@ -2759,7 +2759,7 @@ function renderHeld(ranked) {
 
   if (!hs.length) { el.innerHTML = '<div class="empty">보유종목이 없어요 · 관심종목 카드의 「＋ 매수」로 추가하세요</div>'; return; }
   window._rh = true;
-  try { var tc={}; hs.forEach(function(o){var t=(typeof supThemes!=='undefined'&&supThemes&&supThemes[o.it.name])?supThemes[o.it.name][0]:((o.it.tag||'미분류').split('·')[0]);tc[t]=(tc[t]||0)+1}); var thHtml='<div class="hint" style="margin:12px 0 8px">매수종목 테마별: '+Object.keys(tc).sort(function(a,b){return tc[b]-tc[a]}).map(function(t){return esc(t)+' '+tc[t]+'종목'}).join(' · ')+'</div>'; el.innerHTML = hs.map(function(o) { return heldCardHtml(o, cfg, scale); }).join('') + thHtml; } finally { window._rh = false; }
+  try { var tc={}; hs.forEach(function(o){var t=(typeof supThemes!=='undefined'&&supThemes&&supThemes[o.it.name])?supThemes[o.it.name][0]:((o.it.tag||'미분류').split('·')[0]);tc[t]=(tc[t]||0)+1}); var ht=document.getElementById('heldThemes'); if(ht)ht.textContent=Object.keys(tc).sort(function(a,b){return tc[b]-tc[a]}).map(function(t){return t+' '+tc[t]}).join(' · '); el.innerHTML = hs.map(function(o) { return heldCardHtml(o, cfg, scale); }).join(''); } finally { window._rh = false; }
   if (heldFocus) { var f = document.getElementById(heldFocus); if (f) { f.focus(); if (f.select) f.select(); } heldFocus = null; }
 }
 
