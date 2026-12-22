@@ -2759,7 +2759,7 @@ function renderHeld(ranked) {
 
   if (!hs.length) { el.innerHTML = '<div class="empty">보유종목이 없어요 · 관심종목 카드의 「＋ 매수」로 추가하세요</div>'; return; }
   window._rh = true;
-  try { el.innerHTML = hs.map(function(o) { return heldCardHtml(o, cfg, scale); }).join(''); } finally { window._rh = false; }
+  try { var tc={}; hs.forEach(function(o){var t=(typeof supThemes!=='undefined'&&supThemes&&supThemes[o.it.name])?supThemes[o.it.name][0]:((o.it.tag||'미분류').split('·')[0]);tc[t]=(tc[t]||0)+1}); var thHtml='<div class="hint" style="margin:12px 0 8px">매수종목 테마별: '+Object.keys(tc).sort(function(a,b){return tc[b]-tc[a]}).map(function(t){return esc(t)+' '+tc[t]+'종목'}).join(' · ')+'</div>'; el.innerHTML = hs.map(function(o) { return heldCardHtml(o, cfg, scale); }).join('') + thHtml; } finally { window._rh = false; }
   if (heldFocus) { var f = document.getElementById(heldFocus); if (f) { f.focus(); if (f.select) f.select(); } heldFocus = null; }
 }
 
