@@ -625,7 +625,7 @@ function render() {
       body = head
         + (r.ma > 0 && parseFloat(it.atr) > 0 ? '<div class="stat">평균 대비 <b class="' + (r.cur >= r.ma ? 'pos' : 'neg') + '">' + fmt((r.cur - r.ma) / parseFloat(it.atr)) + ' ATR</b> · ' + bandTag((r.cur - r.ma) / parseFloat(it.atr)) + ' 구간</div>' : '') + volStatHtml(it, r)
         + '<div class="stat">고점 대비 <b>' + (r.depth > 0 ? '-' : '+') + Math.abs(r.depth).toFixed(2) + ' ATR</b> · 당일 <b class="' + (r.day >= 0 ? 'pos' : 'neg') + '">' + fmt(r.day) + '</b></div>'
-        + '<details class="plan" data-k="ind-' + it.id + '" ontoggle="setUi(this)"' + (ui['ind-' + it.id] ? ' open' : '') + '><summary>지표 상세</summary>' + det + '</details>';
+        + '<details class="plan" data-k="ind-' + it.id + '" ontoggle="setUi(this)"' + (ui['ind-' + it.id] ? ' open' : '') + '><summary>지표 상세</summary>' + det + '';
     }
     return '<div class="box" id="card-' + it.id + '">'
       + '<div class="head"><span class="name' + chkCls(it) + '" title="신호 성과 추적으로 이동" style="cursor:pointer" onclick="goPerf(' + it.id + ')"><span class="rank">' + (rank + 1) + '</span>' + esc(it.name || '(이름 없음)') + starsHtml(it) + tagHtml(it, true) + (it.held ? '<span class="heldtag">보유</span>' : '') + supTag(it) + '</span>'
@@ -1419,7 +1419,7 @@ function btHtml(it) {
     + '<input id="bt-' + it.id + '" type="hidden" value="' + (N > 0 ? N : '') + '">'
     + '<div class="trow"><span>기준일</span><input id="bd-' + it.id + '" type="date" max="' + lastConf() + '" value="' + (N > 0 ? idxToDate(N) : '') + '" onchange="btDate(' + it.id + ')" style="flex:1;min-width:0"></div>'
     + '<div class="hint">날짜를 고르면 그날 종가에 진입했다고 보고 이후를 분석해요. 이 종목만 개별 기준일로 저장되고, 확정 후에도 같은 날이 유지돼요. 기준일 이전 종가가 6개 이상 남는 날만 고를 수 있어요.</div>'
-    + '<div id="bt-out-' + it.id + '"></div></details>';
+    + '<div id="bt-out-' + it.id + '"></div>';
 }
 function setGBase() {
   var D = document.getElementById('gDate').value;
@@ -1617,7 +1617,7 @@ function renderBandStat() {   // 신호별 종목 분류 맨 위: 10일 평균 �
         + (vs.cnt ? VBANDS.map(function(b, i) { var a = vs.agg[i]; return '<div class="stat"><b>' + b[0] + '</b> (' + a.n5 + '건) 5일 후 ' + g2(a, 5) + ' &nbsp;|&nbsp; 10일 후 ' + g2(a, 10) + '</div>'; }).join('')
           + '<div class="hint">같은 종목·구간은 5일 안에 겹치는 신호를 제외했어요. ' + (vs.cnt < MINN ? '표본이 적어(' + vs.cnt + '건) 참고용이에요.' : '표본 ' + vs.cnt + '건이에요.') + ' 거래량이 신호의 신뢰도를 높이는지 비교해 보세요.</div>'
           : '<div class="hint">' + (vs.haveVol ? '거래량·종가가 12개 이상 쌓이고 그 기간에 매수 신호가 있으면 나와요.' : '거래량을 입력한 종목이 없어요. 종목 추가·수정의 거래량 칸이나 일괄 입력으로 넣어 주세요.') + '</div>')
-        + '</details>';
+        + '';
     })();
 }
 var SIGCOND = {
@@ -1658,7 +1658,7 @@ function renderSigSum() {   // 신호별 한 줄 통합: 조건(종가·ATR) + �
   }).join('');
   el.innerHTML = '<details class="plan" data-k="sigsum" ontoggle="setUi(this)"' + (ui['sigsum'] ? ' open' : '') + '><summary><b>신호별 통합 요약</b></summary>'
     + '<div class="hint" style="margin:6px 0">종가로 신호가 뜨고, 변동폭(ATR)으로 손절·익절·수익을 재고, 거래량으로 신호 강도를 비교해요. 매수 신호 3종 기준이에요.</div>'
-    + body + '</details>';
+    + body + '';
 }
 function btAll() {
   updTabs(); keepOpen(); renderSigSum(); renderAlertStat(); renderBandStat();
@@ -2467,21 +2467,20 @@ function heldCardHtml(o, cfg, scale) {
       var sam = (sp && sq) ? Math.round((sp - sb) * sq) : null;
       var inp = function(k, v, ph, w) { return '<input id="hs1' + k + '-' + id + '" type="text" inputmode="decimal" value="' + v + '" placeholder="' + ph + '" style="width:' + w + 'px;padding:5px 8px;font-size:13px" oninput="s1Live(' + id + ')" onblur="saveS1p(' + id + ',event)" onkeydown="if(event.key===\'Enter\')this.blur()">'; };
       var col = function(v) { return v === null ? 'var(--text3)' : v >= 0 ? 'var(--accent)' : 'var(--danger)'; };
-      tgtHtml += '<details open><summary style="cursor:pointer;font-size:12px;color:var(--text2)">1차 매도 입력</summary>' + '<div class="hc-row"><span style="display:flex;align-items:center;gap:6px">1차 매도일 <input id="hs1d-' + id + '" type="date" value="' + esc(h.s1date || localDate()) + '" max="' + localDate() + '" onchange="saveS1p(' + id + ',event)" style="padding:5px 8px;font-size:13px"></span></div>'
+      tgtHtml += '' + '<div class="hc-row"><span style="display:flex;align-items:center;gap:6px">1차 매도일 <input id="hs1d-' + id + '" type="date" value="' + esc(h.s1date || localDate()) + '" max="' + localDate() + '" onchange="saveS1p(' + id + ',event)" style="padding:5px 8px;font-size:13px"></span></div>'
         + '<div class="hc-row" style="justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:6px">1차 매수가 ' + inp('b', h.s1b>0?h.s1b:entry, '매수가', 96) + '</span></div>'
         + '<div class="hc-row" style="justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:6px">1차 매도가 ' + inp('p', sp, '매도가', 96) + '</span>'
         + '<span>수익률 <b id="hs1r-' + id + '" style="font-size:14px;color:' + col(srt) + '">' + (srt === null ? '−' : (srt >= 0 ? '+' : '') + srt.toFixed(1) + '%') + '</b></span></div>'
         + '<div class="hc-row" style="justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:6px">매도 수량 ' + inp('q', sq, '수량(주)', 96) + '</span>'
-        + '<span>수익금 <b id="hs1a-' + id + '" style="font-size:14px;color:' + col(sam) + '">' + (sam === null ? '−' : (sam >= 0 ? '+' : '') + sam.toLocaleString() + '원') + '</b></span></div></details>';
+        + '<span>수익금 <b id="hs1a-' + id + '" style="font-size:14px;color:' + col(sam) + '">' + (sam === null ? '−' : (sam >= 0 ? '+' : '') + sam.toLocaleString() + '원') + '</b></span></div>';
     }
 
-    tgtHtml += '<div class="hc-row" style="justify-content:space-between"><span>2차 매도</span><label class="hc-chk' + (h.s2 ? ' on' : '') + '"><input type="checkbox" ' + (h.s2 ? 'checked ' : '') + 'onchange="toggleS2(' + id + ',this.checked)"> ' + (h.s2 ? '✓ 2차 매도' : '2차 매도') + '</label></div>';
-    if (h.s2) {
+        if (h.s2) {
       var s2b = h.s2b > 0 ? h.s2b : entry, s2p = h.s2p > 0 ? h.s2p : '', s2q = h.s2q > 0 ? h.s2q : '';
       var s2rt = s2p ? (s2p - s2b) / s2b * 100 : null, s2am = (s2p && s2q) ? Math.round((s2p - s2b) * s2q) : null;
       var inp2 = function(k, v, ph) { return '<input id="hs2' + k + '-' + id + '" type="text" inputmode="decimal" value="' + v + '" placeholder="' + ph + '" style="width:96px;padding:5px 8px;font-size:13px" oninput="s2Live(' + id + ')" onblur="saveS2(' + id + ')" onkeydown="if(event.key===\'Enter\')this.blur()">'; };
       var col2 = function(v) { return v === null ? 'var(--text3)' : v >= 0 ? 'var(--accent)' : 'var(--danger)'; };
-      tgtHtml += '<details open><summary style="cursor:pointer;font-size:12px;color:var(--text2)">2차 매도 입력</summary>' + '<div class="hc-row"><span style="display:flex;align-items:center;gap:6px">2차 매도일 <input id="hs2d-' + id + '" type="date" value="' + esc(h.s2date || localDate()) + '" max="' + localDate() + '" onchange="saveS2(' + id + ')" style="padding:5px 8px;font-size:13px"></span></div>'
+      tgtHtml += '' + '<div class="hc-row"><span style="display:flex;align-items:center;gap:6px">2차 매도일 <input id="hs2d-' + id + '" type="date" value="' + esc(h.s2date || localDate()) + '" max="' + localDate() + '" onchange="saveS2(' + id + ')" style="padding:5px 8px;font-size:13px"></span></div>'
         + '<div class="hc-row"><span style="display:flex;align-items:center;gap:6px">2차 매수가 ' + inp2('b', s2b, '매수가') + '</span></div>'
         + '<div class="hc-row" style="justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:6px">2차 매도가 ' + inp2('p', s2p, '매도가') + '</span><span>수익률 <b id="hs2r-' + id + '" style="font-size:14px;color:' + col2(s2rt) + '">' + (s2rt === null ? '−' : (s2rt >= 0 ? '+' : '') + s2rt.toFixed(1) + '%') + '</b></span></div>'
         + '<div class="hc-row" style="justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:6px">매도 수량 ' + inp2('q', s2q, '수량(주)') + '</span><span>수익금 <b id="hs2a-' + id + '" style="font-size:14px;color:' + col2(s2am) + '">' + (s2am === null ? '−' : (s2am >= 0 ? '+' : '') + s2am.toLocaleString() + '원') + '</b></span></div>';
@@ -2741,7 +2740,7 @@ function renderVt(ranked) {
   renderVtLog();
   if (!vs.length) { el.innerHTML = '<div class="empty">관심종목 카드의 「🧪 가상매수」를 눌러 추가해 주세요.</div>'; return; }
   window._rh = true;
-  try { var grp = function(ow, label) { var g = vs.filter(function(o) { return o.ow === ow; }); if (!g.length) return ''; var gr = g.filter(function(o) { return o.ret > -Infinity; }); var ga = gr.length ? gr.reduce(function(s2, o) { return s2 + o.ret; }, 0) / gr.length * 100 : null; var gw = gr.filter(function(o) { return o.ret > 0; }).length; var lg = vtLog.filter(function(x) { return (x.ow || 'me') === ow; }); var la = lg.length ? lg.reduce(function(s2, x) { return s2 + x.pc; }, 0) / lg.length : null; return '<details class="sec" open data-k="vtg-' + ow + '" ontoggle="setUi(this)"><summary><span>' + label + '</span><span class="sc">' + g.length + '종목' + (ga === null ? '' : ' · 보유 평균 ' + (ga >= 0 ? '+' : '') + ga.toFixed(1) + '% · 승 ' + gw + '/' + gr.length) + (la === null ? '' : ' · 청산 평균 ' + (la >= 0 ? '+' : '') + la.toFixed(1) + '%(' + lg.length + '건)') + '</span></summary><div class="sb">' + g.map(function(o) { return vtCardHtml(o, cfg); }).join('') + '</div></details>'; }; el.innerHTML = grp('me', '👤 내 가상매매') + grp('muse', '🤖 Muse 가상매매'); } finally { window._rh = false; }
+  try { var grp = function(ow, label) { var g = vs.filter(function(o) { return o.ow === ow; }); if (!g.length) return ''; var gr = g.filter(function(o) { return o.ret > -Infinity; }); var ga = gr.length ? gr.reduce(function(s2, o) { return s2 + o.ret; }, 0) / gr.length * 100 : null; var gw = gr.filter(function(o) { return o.ret > 0; }).length; var lg = vtLog.filter(function(x) { return (x.ow || 'me') === ow; }); var la = lg.length ? lg.reduce(function(s2, x) { return s2 + x.pc; }, 0) / lg.length : null; return '<details class="sec" open data-k="vtg-' + ow + '" ontoggle="setUi(this)"><summary><span>' + label + '</span><span class="sc">' + g.length + '종목' + (ga === null ? '' : ' · 보유 평균 ' + (ga >= 0 ? '+' : '') + ga.toFixed(1) + '% · 승 ' + gw + '/' + gr.length) + (la === null ? '' : ' · 청산 평균 ' + (la >= 0 ? '+' : '') + la.toFixed(1) + '%(' + lg.length + '건)') + '</span></summary><div class="sb">' + g.map(function(o) { return vtCardHtml(o, cfg); }).join('') + '</div>'; }; el.innerHTML = grp('me', '👤 내 가상매매') + grp('muse', '🤖 Muse 가상매매'); } finally { window._rh = false; }
   if (vtFocus) { var f = document.getElementById(vtFocus); if (f) { f.focus(); if (f.select) f.select(); } vtFocus = null; }
 }
 function renderHeld(ranked) {
