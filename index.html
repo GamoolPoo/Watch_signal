@@ -2353,7 +2353,7 @@ function s1Live(id) {   // 입력하는 동안 수익률·수익금액 바로 �
 function toggleS2(id,on){var it=findItem(id);if(!it||!it.held)return;if(on){it.held.s2=true;if(!(it.held.s2b>0))it.held.s2b=it.held.p}else{delete it.held.s2;delete it.held.s2b;delete it.held.s2p;delete it.held.s2q}save();render()}
 function s2Vals(id){var g=function(k){var e=document.getElementById('hs2'+k+'-'+id);return e?parseFloat(String(e.value).replace(/,/g,'')):NaN};return{b:g('b'),p:g('p'),q:g('q')}}
 function s2Live(id){var it=findItem(id);if(!it||!it.held)return;var o=document.getElementById('hs2r-'+id),a=document.getElementById('hs2a-'+id);if(!o||!a)return;var v=s2Vals(id),bp=v.b>0?v.b:it.held.p;if(!(v.p>0)){o.textContent='−';a.textContent='−';return}var rt=(v.p-bp)/bp*100;o.textContent=(rt>=0?'+':'')+rt.toFixed(1)+'%';o.style.color=rt>=0?'var(--accent)':'var(--danger)';if(v.q>0){var am=Math.round((v.p-bp)*Math.floor(v.q));a.textContent=(am>=0?'+':'')+am.toLocaleString()+'원';a.style.color=am>=0?'var(--accent)':'var(--danger)'}else a.textContent='−'}
-function saveS2(id){if(window._rh)return;var it=findItem(id);if(!it||!it.held||!it.held.s2)return;var v=s2Vals(id);if(v.b>0)it.held.s2b=v.b;else delete it.held.s2b;if(v.p>0)it.held.s2p=v.p;else delete it.held.s2p;if(v.q>0)it.held.s2q=Math.floor(v.q);else delete it.held.s2q;save();render()}
+function saveS2(id){if(window._rh)return;var it=findItem(id);if(!it||!it.held||!it.held.s2)return;var v=s2Vals(id);if(v.b>0)it.held.s2b=v.b;else delete it.held.s2b;if(v.p>0)it.held.s2p=v.p;else delete it.held.s2p;if(v.q>0)it.held.s2q=Math.floor(v.q);else delete it.held.s2q;var de=document.getElementById('hs2d-'+id);if(de&&de.value)it.held.s2date=de.value;save();render()}
 function saveS1p(id, ev) {
   if (window._rh) return;   // 화면 다시 그리는 중 발생한 blur는 무시
   var it = findItem(id); if (!it || !it.held || !it.held.s1) return;
@@ -2361,6 +2361,7 @@ function saveS1p(id, ev) {
   var v = s1Vals(id);
   if (v.p > 0) it.held.s1p = v.p; else delete it.held.s1p;
   if (v.b > 0) it.held.s1b = v.b; else delete it.held.s1b;
+  var de=document.getElementById('hs1d-'+id); if(de&&de.value)it.held.s1date=de.value;
   applyS1Qty(it.held, v.q > 0 ? v.q : 0);
   save(); render();
 }
@@ -2466,7 +2467,8 @@ function heldCardHtml(o, cfg, scale) {
       var sam = (sp && sq) ? Math.round((sp - sb) * sq) : null;
       var inp = function(k, v, ph, w) { return '<input id="hs1' + k + '-' + id + '" type="text" inputmode="decimal" value="' + v + '" placeholder="' + ph + '" style="width:' + w + 'px;padding:5px 8px;font-size:13px" oninput="s1Live(' + id + ')" onblur="saveS1p(' + id + ',event)" onkeydown="if(event.key===\'Enter\')this.blur()">'; };
       var col = function(v) { return v === null ? 'var(--text3)' : v >= 0 ? 'var(--accent)' : 'var(--danger)'; };
-      tgtHtml += '<div class="hc-row" style="justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:6px">1차 매수가 ' + inp('b', h.s1b>0?h.s1b:entry, '매수가', 96) + '</span></div>'
+      tgtHtml += '<div class="hc-row"><span style="display:flex;align-items:center;gap:6px">1차 매도일 <input id="hs1d-' + id + '" type="date" value="' + esc(h.s1date || localDate()) + '" max="' + localDate() + '" onchange="saveS1p(' + id + ',event)" style="padding:5px 8px;font-size:13px"></span></div>'
+        + '<div class="hc-row" style="justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:6px">1차 매수가 ' + inp('b', h.s1b>0?h.s1b:entry, '매수가', 96) + '</span></div>'
         + '<div class="hc-row" style="justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:6px">1차 매도가 ' + inp('p', sp, '매도가', 96) + '</span>'
         + '<span>수익률 <b id="hs1r-' + id + '" style="font-size:14px;color:' + col(srt) + '">' + (srt === null ? '−' : (srt >= 0 ? '+' : '') + srt.toFixed(1) + '%') + '</b></span></div>'
         + '<div class="hc-row" style="justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:6px">매도 수량 ' + inp('q', sq, '수량(주)', 96) + '</span>'
@@ -2479,7 +2481,8 @@ function heldCardHtml(o, cfg, scale) {
       var s2rt = s2p ? (s2p - s2b) / s2b * 100 : null, s2am = (s2p && s2q) ? Math.round((s2p - s2b) * s2q) : null;
       var inp2 = function(k, v, ph) { return '<input id="hs2' + k + '-' + id + '" type="text" inputmode="decimal" value="' + v + '" placeholder="' + ph + '" style="width:96px;padding:5px 8px;font-size:13px" oninput="s2Live(' + id + ')" onblur="saveS2(' + id + ')" onkeydown="if(event.key===\'Enter\')this.blur()">'; };
       var col2 = function(v) { return v === null ? 'var(--text3)' : v >= 0 ? 'var(--accent)' : 'var(--danger)'; };
-      tgtHtml += '<div class="hc-row"><span style="display:flex;align-items:center;gap:6px">2차 매수가 ' + inp2('b', s2b, '매수가') + '</span></div>'
+      tgtHtml += '<div class="hc-row"><span style="display:flex;align-items:center;gap:6px">2차 매도일 <input id="hs2d-' + id + '" type="date" value="' + esc(h.s2date || localDate()) + '" max="' + localDate() + '" onchange="saveS2(' + id + ')" style="padding:5px 8px;font-size:13px"></span></div>'
+        + '<div class="hc-row"><span style="display:flex;align-items:center;gap:6px">2차 매수가 ' + inp2('b', s2b, '매수가') + '</span></div>'
         + '<div class="hc-row" style="justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:6px">2차 매도가 ' + inp2('p', s2p, '매도가') + '</span><span>수익률 <b id="hs2r-' + id + '" style="font-size:14px;color:' + col2(s2rt) + '">' + (s2rt === null ? '−' : (s2rt >= 0 ? '+' : '') + s2rt.toFixed(1) + '%') + '</b></span></div>'
         + '<div class="hc-row" style="justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:6px">매도 수량 ' + inp2('q', s2q, '수량(주)') + '</span><span>수익금 <b id="hs2a-' + id + '" style="font-size:14px;color:' + col2(s2am) + '">' + (s2am === null ? '−' : (s2am >= 0 ? '+' : '') + s2am.toLocaleString() + '원') + '</b></span></div>';
     }
