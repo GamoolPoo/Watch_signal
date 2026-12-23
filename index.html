@@ -2829,7 +2829,7 @@ function supTag(it) {
   var m = supOf(it); if (!m) return '';
   return [['p5', '5일'], ['p1', '당일']].map(function(pk) {
     var r = m[pk[0]];
-    return r ? '<span class="suptag s' + (pk[0] === 'p1' ? 'x' : r.cnt) + '" onclick="supInfo(' + it.id + ', event)">' + pk[1] + ' ' + r.cnt + '곳</span>' : '';
+    return r ? '<span class="suptag s' + r.cnt + '" onclick="supInfo(' + it.id + ', event)">' + pk[1] + ' ' + r.cnt + '곳</span>' : '';
   }).join('');
 }
 function supInfo(id, ev) {
