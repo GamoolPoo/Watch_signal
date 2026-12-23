@@ -1419,7 +1419,7 @@ function btHtml(it) {
     + '<input id="bt-' + it.id + '" type="hidden" value="' + (N > 0 ? N : '') + '">'
     + '<div class="trow"><span>기준일</span><input id="bd-' + it.id + '" type="date" max="' + lastConf() + '" value="' + (N > 0 ? idxToDate(N) : '') + '" onchange="btDate(' + it.id + ')" style="flex:1;min-width:0"></div>'
     + '<div class="hint">날짜를 고르면 그날 종가에 진입했다고 보고 이후를 분석해요. 이 종목만 개별 기준일로 저장되고, 확정 후에도 같은 날이 유지돼요. 기준일 이전 종가가 6개 이상 남는 날만 고를 수 있어요.</div>'
-    + '<div id="bt-out-' + it.id + '"></div>';
+    + '<div id="bt-out-' + it.id + '"></div></details>';
 }
 function setGBase() {
   var D = document.getElementById('gDate').value;
