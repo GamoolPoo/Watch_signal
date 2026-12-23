@@ -2486,6 +2486,12 @@ function heldCardHtml(o, cfg, scale) {
         + '<div class="hc-row" style="justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:6px">2차 매도가 ' + inp2('p', s2p, '매도가') + '</span><span>수익률 <b id="hs2r-' + id + '" style="font-size:14px;color:' + col2(s2rt) + '">' + (s2rt === null ? '−' : (s2rt >= 0 ? '+' : '') + s2rt.toFixed(1) + '%') + '</b></span></div>'
         + '<div class="hc-row" style="justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:6px">매도 수량 ' + inp2('q', s2q, '수량(주)') + '</span><span>수익금 <b id="hs2a-' + id + '" style="font-size:14px;color:' + col2(s2am) + '">' + (s2am === null ? '−' : (s2am >= 0 ? '+' : '') + s2am.toLocaleString() + '원') + '</b></span></div>';
     }
+    if (h.s1 || h.s2) {
+      var a1=(h.s1&&h.s1p>0&&h.s1q>0)?Math.round((h.s1p-(h.s1b>0?h.s1b:entry))*h.s1q):0;
+      var a2=(h.s2&&h.s2p>0&&h.s2q>0)?Math.round((h.s2p-(h.s2b>0?h.s2b:entry))*h.s2q):0;
+      var tot=a1+a2;
+      tgtHtml += '<div class="hc-row" style="justify-content:space-between"><span>1·2차 매매결과 합</span><b style="font-size:14px;color:'+(tot>=0?'var(--accent)':'var(--danger)')+'">'+(tot>=0?'+':'')+tot.toLocaleString()+'원</b></div>';
+    }
   }
   var recRow = (rq !== null && !q) ? '<div class="hc-row" style="font-size:11px">수량 권장 ' + rq.toLocaleString() + '주</div>' : '';
   // 버튼 줄 + 패널
